@@ -1,0 +1,53 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Category {
+  FEMME
+  HOMME
+  UNISEX
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  SHIPPED
+}
+
+model User {
+  id                String   @id @default(uuid())
+  email             String   @unique
+  passwordHash      String
+  isVerified        Boolean  @default(false)
+  verificationToken String?
+  marketingOptIn    Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  orders            Order[]
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  name      String
+  category  Category
+  price     Float
+  size      String   @default("100ml")
+  imageUrl  String
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id               String      @id @default(uuid())
+  userId           String
+  user             User        @relation(fields: [userId], references: [id])
+  totalAmount      Float
+  status           OrderStatus @default(PENDING)
+  payfastPaymentId String?     @unique
+  items            Json
+  createdAt        DateTime    @default(now())
+}
